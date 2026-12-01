@@ -351,10 +351,15 @@ def test_expanded_column_group_order() -> None:
 
 
 def test_compact_count_honors_decimals() -> None:
-    """Compact integer columns keep decimal precision (12,345 -> 12.35K)."""
+    """Compact integer columns keep decimal precision (12,346 -> 12.35K).
+
+    The count is deliberately not an exact tie: 12,345 is 12.345K, which
+    Great Tables 1.2+ rounds half-to-even (12.34K) and older versions round
+    up (12.35K). 12.346K is 12.35K under either rule.
+    """
     import polarscope as ps
 
-    df = pl.DataFrame({"x": [float(i) for i in range(12345)]})
+    df = pl.DataFrame({"x": [float(i) for i in range(12346)]})
     html = ps.xray(df, compact=True, decimals=2).as_raw_html()
     assert "12.35K" in html
 
