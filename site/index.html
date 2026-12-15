@@ -208,6 +208,8 @@
   .codeblock .topbar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
   .codeblock .topbar .f { font-family: 'JetBrains Mono', monospace; font-size: .76rem; color: #8b91a7; margin-left: .6rem; }
   .codeblock pre { padding: 1.3rem 1.4rem; overflow-x: auto; font-size: .9rem; line-height: 1.7; }
+  .codeblock .code-body { position: relative; }
+  .codeblock .code-copy { position: absolute; top: .8rem; right: .8rem; z-index: 1; }
   .codeblock pre code { color: #e6e8ef; }
   .tok-kw { color: #f783ac; } .tok-fn { color: #82b9f5; } .tok-str { color: #b3e88f; } .tok-com { color: #6b7180; } .tok-var { color: #ffd9a8; }
 
@@ -408,6 +410,8 @@
       </div>
       <div class="codeblock reveal">
         <div class="topbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="f">analysis.py</span></div>
+<div class="code-body">
+<button class="copy-btn code-copy" type="button" aria-label="Copy code" onclick="copyCode(this)">Copy</button>
 <pre><code><span class="tok-kw">import</span> polars <span class="tok-kw">as</span> pl
 <span class="tok-kw">import</span> polarscope <span class="tok-kw">as</span> ps
 <span class="tok-kw">from</span> polarscope.datasets <span class="tok-kw">import</span> titanic
@@ -428,6 +432,7 @@ ps.<span class="tok-fn">xray</span>(
     corr_target=<span class="tok-str">"Survived"</span>,
     outlier_method=<span class="tok-str">"iqr"</span>,
 )</code></pre>
+</div>
       </div>
     </div>
   </div>
@@ -463,12 +468,27 @@ ps.<span class="tok-fn">xray</span>(
 </footer>
 
 <script>
-  function copyInstall(btn) {
-    navigator.clipboard.writeText('pip install polarscope').then(function () {
-      var t = btn.textContent; btn.textContent = 'Copied!';
-      setTimeout(function () { btn.textContent = t; }, 1400);
-    });
+  function copyText(text, btn) {
+    function done() {
+      btn.textContent = 'Copied!';
+      setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+    }
+    function fallback() {
+      // Older browsers, or a page opened without https: copy via a hidden textarea.
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { if (document.execCommand('copy')) done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
   }
+  function copyInstall(btn) { copyText('pip install polarscope', btn); }
+  function copyCode(btn) { copyText(btn.parentNode.querySelector('pre code').textContent, btn); }
   // scroll reveal
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
