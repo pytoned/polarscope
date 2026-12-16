@@ -123,11 +123,6 @@
   }
   .install .prompt { color: var(--pink-300); user-select: none; }
   .install code { color: #fff; }
-  .copy-btn {
-    background: rgba(255,255,255,.1); color: #fff; border: none; border-radius: 8px;
-    padding: .4rem .7rem; font-size: .82rem; font-weight: 600; cursor: pointer; transition: background .15s;
-  }
-  .copy-btn:hover { background: var(--pink-500); }
 
   /* ---------- xray table visual ---------- */
   .scope-wrap { margin-top: 3.5rem; perspective: 1600px; }
@@ -209,18 +204,19 @@
   .codeblock .topbar .f { font-family: 'JetBrains Mono', monospace; font-size: .76rem; color: #8b91a7; margin-left: .6rem; }
   .codeblock pre { padding: 1.3rem 1.4rem; overflow-x: auto; font-size: .9rem; line-height: 1.7; }
   .codeblock .code-body { position: relative; }
-  .codeblock .code-copy {
-    position: absolute; top: .75rem; right: .75rem; z-index: 1;
-    display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  /* Icon-only copy button, used on the install command and the code block */
+  .code-copy {
+    display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0;
     background: transparent; color: #8b91a7; border: none; border-radius: 8px; cursor: pointer;
     transition: background .15s, color .15s;
   }
-  .codeblock .code-copy:hover { background: rgba(255,255,255,.08); color: #e6e8ef; }
-  .codeblock .code-copy:focus-visible { outline: 2px solid var(--pink-300); outline-offset: 2px; }
-  .codeblock .code-copy svg { width: 16px; height: 16px; }
-  .codeblock .code-copy .i-check { display: none; color: #b3e88f; }
-  .codeblock .code-copy.copied .i-copy { display: none; }
-  .codeblock .code-copy.copied .i-check { display: block; }
+  .code-copy:hover { background: rgba(255,255,255,.08); color: #e6e8ef; }
+  .code-copy:focus-visible { outline: 2px solid var(--pink-300); outline-offset: 2px; }
+  .code-copy svg { width: 16px; height: 16px; }
+  .code-copy .i-check { display: none; color: #b3e88f; }
+  .code-copy.copied .i-copy { display: none; }
+  .code-copy.copied .i-check { display: block; }
+  .codeblock .code-copy { position: absolute; top: .75rem; right: .75rem; z-index: 1; }
   .codeblock pre code { color: #e6e8ef; }
   .tok-kw { color: #f783ac; } .tok-fn { color: #82b9f5; } .tok-str { color: #b3e88f; } .tok-com { color: #6b7180; } .tok-var { color: #ffd9a8; }
 
@@ -284,7 +280,7 @@
 
     <div class="install">
       <span class="prompt">$</span><code id="installcmd">pip install polarscope</code>
-      <button class="copy-btn" onclick="copyInstall(this)">Copy</button>
+      <button class="code-copy" type="button" aria-label="Copy install command" title="Copy install command" onclick="copyInstall(this)"><svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 9V5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15H9"/></svg><svg class="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
     </div>
 
     <!-- recreated xray() output -->
@@ -481,14 +477,11 @@ ps.<span class="tok-fn">xray</span>(
 <script>
   function copyText(text, btn) {
     function done() {
-      if (btn.classList.contains('code-copy')) {
-        // Icon button: show a check mark for a moment.
-        btn.classList.add('copied'); btn.setAttribute('aria-label', 'Copied');
-        setTimeout(function () { btn.classList.remove('copied'); btn.setAttribute('aria-label', 'Copy code'); }, 1400);
-        return;
-      }
-      btn.textContent = 'Copied!';
-      setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+      // Show a check mark for a moment, then restore the button's own label.
+      if (btn.classList.contains('copied')) return;
+      var label = btn.getAttribute('aria-label');
+      btn.classList.add('copied'); btn.setAttribute('aria-label', 'Copied');
+      setTimeout(function () { btn.classList.remove('copied'); btn.setAttribute('aria-label', label); }, 1400);
     }
     function fallback() {
       // Older browsers, or a page opened without https: copy via a hidden textarea.
